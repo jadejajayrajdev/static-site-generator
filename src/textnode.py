@@ -1,5 +1,7 @@
 from enum import Enum
 
+from leafnode import LeafNode
+
 
 class TextType(Enum):
     TEXT = "text"
@@ -8,6 +10,7 @@ class TextType(Enum):
     CODE_TEXT = "code"
     LINK = "link"
     IMAGE = "image"
+
 
 class TextNode:
     def __init__(self, text: str, text_type: TextType, url: str | None = None) -> None:
@@ -22,3 +25,27 @@ class TextNode:
 
     def __repr__(self) -> str:
         return f"TextNode({self.text}, {self.text_type.value}, {self.url})"
+
+
+def text_node_to_html_node(text_node: "TextNode") -> LeafNode:
+
+    match text_node.text_type:
+        case TextType.TEXT:
+            return LeafNode(None, text_node.text)
+        case TextType.BOLD_TEXT:
+            return LeafNode("b", text_node.text)
+        case TextType.ITALIC_TEXT:
+            return LeafNode("i", text_node.text)
+        case TextType.CODE_TEXT:
+            return LeafNode("code", text_node.text)
+        case TextType.LINK:
+            if text_node.url is not None:
+                return LeafNode("a", text_node.text, {"href": text_node.url})
+            raise ValueError("Url for link is not provided")
+        case TextType.IMAGE:
+            if text_node.url is not None:
+                return LeafNode("img", "", {"src": text_node.url, "alt": text_node.text})
+            raise ValueError("Url for image is not provided")
+
+        case _:
+            raise ValueError("Text type is not valid!")
