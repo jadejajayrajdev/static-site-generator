@@ -17,5 +17,5 @@ class HTMLNode:
             result += f' {key}="{value}"'
         return result
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"HTMLNode(tag: {self.tag}, value: {self.value}, children: {self.children}, properties: {self.props})"
