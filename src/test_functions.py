@@ -1,6 +1,10 @@
 import unittest
 
-from functions import split_nodes_delimiter
+from functions import (
+    extract_markdown_images,
+    extract_markdown_links,
+    split_nodes_delimiter,
+)
 from textnode import TextNode, TextType
 
 
@@ -62,6 +66,56 @@ class TestFunctions(unittest.TestCase):
     def test_delimiter_incorrect_count(self):
         node = TextNode("This is text with a `code block word", TextType.TEXT)
         self.assertRaises(Exception, split_nodes_delimiter, ([node], "`", TextType.CODE_TEXT))
+
+    def test_extract_markdown_images(self):
+        matches = extract_markdown_images(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
+        )
+        self.assertListEqual([("image", "https://i.imgur.com/zjjcJKZ.png")], matches)
+
+    def test_extract_markdown_images_multiple(self):
+        matches = extract_markdown_images("This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)")
+        self.assertListEqual([("rick roll", "https://i.imgur.com/aKaOqIh.gif"), ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")], matches)
+
+    def test_extract_markdown_images_not_provided(self):
+        matches = extract_markdown_images(
+            "This is text with no images in it"
+        )
+        self.assertListEqual([], matches)
+
+    def test_extract_markdown_images_no_alt_text(self):
+        matches = extract_markdown_images(
+            "This is text with an ![](https://i.imgur.com/zjjcJKZ.png)"
+        )
+        self.assertListEqual([("", "https://i.imgur.com/zjjcJKZ.png")], matches)
+
+    def test_extract_markdown_images_no_link(self):
+        matches = extract_markdown_images(
+            "This is text with an ![image]()"
+        )
+        self.assertListEqual([("image", "")], matches)
+
+    def test_extract_markdown_links(self):
+        matches = extract_markdown_links("This is text with a link [to google](https://www.google.com)")
+        self.assertListEqual([("to google", "https://www.google.com")], matches)
+
+    def test_extract_markdown_links_multiple(self):
+        matches = extract_markdown_links("This is text with a link [to google](https://www.google.com) and [to youtube](https://www.youtube.com)")
+        self.assertListEqual([("to google", "https://www.google.com"), ("to youtube", "https://www.youtube.com")], matches)
+
+    def test_extract_markdown_links_not_provided(self):
+        matches = extract_markdown_links(
+            "This is text with no links in it"
+        )
+        self.assertListEqual([], matches)
+
+    def test_extract_markdown_links_no_text(self):
+        matches = extract_markdown_links("This is text with a link [](https://www.google.com)")
+        self.assertListEqual([("", "https://www.google.com")], matches)
+
+    def test_extract_markdown_links_no_link(self):
+        matches = extract_markdown_links("This is text with a link [to google]()")
+        self.assertListEqual([("to google", "")], matches)
 
 if __name__ == "__main__":
     unittest.main()
