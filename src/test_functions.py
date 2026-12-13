@@ -6,6 +6,7 @@ from functions import (
     split_nodes_delimiter,
     split_nodes_image,
     split_nodes_link,
+    text_to_textnodes,
 )
 from textnode import TextNode, TextType
 
@@ -68,6 +69,19 @@ class TestFunctions(unittest.TestCase):
     def test_delimiter_incorrect_count(self):
         node = TextNode("This is text with a `code block word", TextType.TEXT)
         self.assertRaises(ValueError, split_nodes_delimiter, [node], "`", TextType.CODE_TEXT)
+
+    def test_delimiter_bold_and_italic(self):
+        node = TextNode("**bold** and _italic_", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD_TEXT)
+        new_nodes = split_nodes_delimiter(new_nodes, "_", TextType.ITALIC_TEXT)
+        self.assertListEqual(
+            [
+                TextNode("bold", TextType.BOLD_TEXT),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("italic", TextType.ITALIC_TEXT),
+            ],
+            new_nodes,
+        )
 
     def test_extract_markdown_images(self):
         matches = extract_markdown_images(
@@ -237,6 +251,46 @@ class TestFunctions(unittest.TestCase):
             new_nodes,
         )
 
+    def test_text_to_textnodes(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://google.com)"
+        result = text_to_textnodes(text)
+        self.assertListEqual([
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD_TEXT),
+            TextNode(" with an ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC_TEXT),
+            TextNode(" word and a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE_TEXT),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, "https://google.com"),
+        ], result)
+
+    def test_text_to_textnodes_no_text(self):
+        text = "**text**_italic_`code block`![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg)[link](https://google.com)"
+        result = text_to_textnodes(text)
+        self.assertListEqual([
+            TextNode("text", TextType.BOLD_TEXT),
+            TextNode("italic", TextType.ITALIC_TEXT),
+            TextNode("code block", TextType.CODE_TEXT),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode("link", TextType.LINK, "https://google.com"),
+        ], result)
+
+    def test_text_to_textnodes_double(self):
+        text = "This is **text** with a **bold** word and 2 links, this [link1](https://www.youtube.com) and this [link2](https://google.com)"
+        result = text_to_textnodes(text)
+        self.assertListEqual([
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD_TEXT),
+            TextNode(" with a ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD_TEXT),
+            TextNode(" word and 2 links, this ", TextType.TEXT),
+            TextNode("link1", TextType.LINK, "https://www.youtube.com"),
+            TextNode(" and this ", TextType.TEXT),
+            TextNode("link2", TextType.LINK, "https://google.com"),
+        ], result)
 
 if __name__ == "__main__":
     unittest.main()
