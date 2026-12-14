@@ -1,6 +1,6 @@
 import unittest
 
-from block_functions import markdown_to_blocks
+from block_functions import BlockType, block_to_block_type, markdown_to_blocks
 
 
 class TestBlockFunctions(unittest.TestCase):
@@ -70,5 +70,74 @@ This is the same paragraph on a new line
             ],
         )
 
+    def test_block_to_block_type_paragraph(self):
+        md = "This is **bolded** paragraph"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_code(self):
+        md = "```\nThis is supposed to be a code block.\nAssume random code snippet here please.\nI ain't writing it\n```"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.CODE, block_type)
+
+    def test_block_to_block_type_heading(self):
+        md = "# This is a heading"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.HEADING, block_type)
+
+    def test_block_to_block_type_heading_2(self):
+        md = "## This is a heading"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.HEADING, block_type);
+
+    def test_block_to_block_type_heading_3(self):
+        md = "####### This is not a heading"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_heading_4(self):
+        md = "###This is not a heading"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_quote(self):
+        md = "> This is a quote\n> This quote continues"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.QUOTE, block_type)
+
+    def test_block_to_block_type_quote_2(self):
+        md = ">This is a quote"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.QUOTE, block_type)
+
+    def test_block_to_block_type_unordered_list(self):
+        md = "- This is the first list item in a list block\n- This is a list item\n- This is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.UNORDERED_LIST, block_type)
+
+    def test_block_to_block_type_unordered_list_2(self):
+        md = "- This is the first list item in a list block\n- This is a list item\nThis is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_unordered_list_3(self):
+        md = "-This is the first list item in a list block\n-This is a list item\n-This is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_ordered_list(self):
+        md = "1. This is the first list item in a list block\n2. This is a list item\n3. This is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.ORDERED_LIST, block_type)
+
+    def test_block_to_block_type_ordered_list_2(self):
+        md = "1.This is the first list item in a list block\n2.This is a list item\n3.This is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_block_to_block_type_ordered_list_3(self):
+        md = "1. This is the first list item in a list block\n3. This is a list item\n2. This is another list item"
+        block_type = block_to_block_type(md)
+        self.assertEqual(BlockType.PARAGRAPH, block_type)
 if __name__ == "__main__":
     unittest.main()
