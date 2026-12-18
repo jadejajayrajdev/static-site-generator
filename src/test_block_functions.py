@@ -1,6 +1,11 @@
 import unittest
 
-from block_functions import BlockType, block_to_block_type, markdown_to_blocks
+from block_functions import (
+    BlockType,
+    block_to_block_type,
+    markdown_to_blocks,
+    markdown_to_html_node,
+)
 
 
 class TestBlockFunctions(unittest.TestCase):
@@ -139,5 +144,109 @@ This is the same paragraph on a new line
         md = "1. This is the first list item in a list block\n3. This is a list item\n2. This is another list item"
         block_type = block_to_block_type(md)
         self.assertEqual(BlockType.PARAGRAPH, block_type)
+
+    def test_paragraphs(self):
+        md = """
+This is **bolded** paragraph
+text in a p
+tag here
+
+This is another paragraph with _italic_ text and `code` here
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><p>This is <b>bolded</b> paragraph text in a p tag here</p><p>This is another paragraph with <i>italic</i> text and <code>code</code> here</p></div>",
+        )
+
+
+    def test_codeblock(self):
+        md = """
+```
+This is text that _should_ remain
+the **same** even with inline stuff
+```
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
+        )
+
+    def test_heading(self):
+        md = "#### This is a giant heading!"
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(html, "<div><h4>This is a giant heading!</h4></div>")
+
+    def test_quote(self):
+        md = """
+> This is a giant quote block
+> with some inspirational stuff
+> You better be inspired!
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(html, "<div><blockquote>This is a giant quote block with some inspirational stuff You better be inspired!</blockquote></div>")
+
+    def test_unordered_list(self):
+        md = """
+- This is item 1
+- This is item 2
+- This is item 3
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(html, "<div><ul><li>This is item 1</li><li>This is item 2</li><li>This is item 3</li></ul></div>")
+
+    def test_ordered_list(self):
+        md = """
+1. This is item 1
+2. This is item 2
+3. This is item 3
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(html, "<div><ol><li>This is item 1</li><li>This is item 2</li><li>This is item 3</li></ol></div>")
+
+    def test_all_block_types(self):
+        md = """
+#### A heading with **bold**
+
+This is a paragraph with _italic_ text and `code` here
+spanning two lines
+
+```
+code block where the _inline_ text
+should **remain** as it is
+```
+
+> A quote that is
+> across two lines
+
+- Item 1
+- Item 2
+- Item 3
+
+1. First
+2. Second
+3. Third
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div>"
+            "<h4>A heading with <b>bold</b></h4>"
+            "<p>This is a paragraph with <i>italic</i> text and <code>code</code> here spanning two lines</p>"
+            "<pre><code>code block where the _inline_ text\nshould **remain** as it is\n</code></pre>"
+            "<blockquote>A quote that is across two lines</blockquote>"
+            "<ul><li>Item 1</li><li>Item 2</li><li>Item 3</li></ul>"
+            "<ol><li>First</li><li>Second</li><li>Third</li></ol>"
+            "</div>"
+        )
+
 if __name__ == "__main__":
     unittest.main()
