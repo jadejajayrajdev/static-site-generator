@@ -1,4 +1,4 @@
-from website_functions import copy_static_to_public
+from copystatic import copy_static_to_public
 
 
 def main():
