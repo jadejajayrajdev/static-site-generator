@@ -12,7 +12,7 @@ def extract_title(markdown: str) -> str:
             return line[title_tag_index+2:]
     raise Exception("Document's title not found!")
 
-def generate_page(from_path: str, template_path: str, dest_path: str):
+def generate_page(from_path: str, template_path: str, dest_path: str, basepath: str):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     try:
@@ -32,6 +32,8 @@ def generate_page(from_path: str, template_path: str, dest_path: str):
         # inject title and content in the template
         update_title = template.replace("{{ Title }}", title)
         update_content = update_title.replace("{{ Content }}", html)
+        update_href = update_content.replace('href="/', f'href="{basepath}')
+        update_src = update_href.replace('src="/', f'src="{basepath}')
 
         # make any necessary directories
         dir = os.path.dirname(dest_path)
@@ -40,12 +42,12 @@ def generate_page(from_path: str, template_path: str, dest_path: str):
 
         # write html page
         with open(dest_path, "w") as f:
-            f.write(update_content)
+            f.write(update_src)
 
     except Exception as e:
         print(e)
 
-def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> str:
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str) -> str:
 
     # Validate path
     abs_from_path = os.path.abspath(dir_path_content)
@@ -66,8 +68,8 @@ def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir
         item_dest_path = os.path.normpath(os.path.join(abs_dest_path, item))
         if is_file:
             html_path = Path(item_dest_path).with_suffix(".html")
-            generate_page(item_path, abs_template_path, str(html_path))
+            generate_page(item_path, abs_template_path, str(html_path), basepath)
         else:
-            generate_pages_recursive(item_path, abs_template_path, item_dest_path)
+            generate_pages_recursive(item_path, abs_template_path, item_dest_path, basepath)
 
     return "All pages generated successfully"
